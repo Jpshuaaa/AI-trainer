@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI-Assisted PR Action System Prototype</title>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const navCards = document.querySelectorAll('.nav-card[data-view]');
+      const draftCards = document.querySelectorAll('.nav-card[data-draft]');
+      const editorTitle = document.getElementById('editorTitle');
+      const editorMeta = document.getElementById('editorMeta');
+      const editorBody = document.getElementById('editorBody');
+      const footerHint = document.getElementById('footerHint');
+
+      const views = {
+        incident: {
+          title: 'Official Response Draft',
+          meta: 'Generated from similar crisis case · Brand tone guide · Compensation policy · Updated 2 mins ago',
+          body: `
+            <h3>Public Clarification Statement</h3>
+            <p>We have seen the recent complaints regarding delayed delivery, cold food, and unsatisfactory service experiences. We take these concerns seriously and fully understand that this has affected customer trust in our brand.</p>
+            <p>Our internal review shows that the issue was concentrated in a limited period of operational delay during peak hours. This is an explanation of the problem, and it does not reduce our responsibility. We have already launched immediate corrective actions, including delivery escalation, store-level service review, and direct follow-up for affected customers.</p>
+            <div class="highlight">Suggested compensation line: Customers affected in the identified period can contact our service team with order details for refund review and priority handling.</div>
+            <p>To respond more clearly across public channels, we are preparing three coordinated assets: a short video clarification for Xiaohongshu and Instagram, a merchant-side response for Dianping, and a concise statement version for Weibo. This keeps the message consistent while matching each platform format.</p>
+            <p>We apologize for the experience caused and will continue publishing progress updates after the first round of corrective action is completed.</p>
+          `,
+          hint: 'Recommended next action: Send to PR manager review → publish platform versions'
+        },
+        knowledge: {
+          title: 'Knowledge Base Summary',
+          meta: 'Retrieved guidance set · Updated from RAG sources · Ready for asset generation',
+          body: `
+            <h3>Approved Response Principles</h3>
+            <p>The current crisis package includes four knowledge sources: a similar cold-delivery crisis case, the brand tone guide, the compensation and refund policy, and the merchant-platform FAQ. These are used together to improve consistency and reduce hallucination in the generated response.</p>
+            <p>The tone guidance recommends accountable wording, calm explanation, and explicit correction measures. The model should avoid emotional defensiveness and should not over-promise outcomes before operations confirmation.</p>
+            <div class="highlight">Best reusable pattern: acknowledge issue → explain action in progress → offer review/compensation path → promise update rhythm.</div>
+            <p>This knowledge base can be expanded with industry cases, legal review snippets, creator briefing templates, and previous high-performing apology statements across channels.</p>
+          `,
+          hint: 'Recommended next action: Use this guidance to generate channel-specific assets'
+        },
+        assets: {
+          title: 'Asset Studio Output',
+          meta: 'Multi-asset generation workspace · Video + caption + statement + creator brief',
+          body: `
+            <h3>Generated Asset Pack</h3>
+            <p><strong>Short video script:</strong> a 30-second founder-facing clarification for Xiaohongshu and Instagram, focused on reassurance and visible corrective action.</p>
+            <p><strong>Social caption pack:</strong> short, medium, and platform-specific copies for Weibo, Xiaohongshu, and Instagram. Each version keeps the same core message while adapting to audience tone and reading habits.</p>
+            <p><strong>Official statement:</strong> a longer public clarification for central brand channels and media-facing use.</p>
+            <div class="highlight">Current recommendation: publish a short video plus Dianping merchant reply first, then support with a concise Weibo statement.</div>
+            <p><strong>KOL brief:</strong> optional creator-facing guidance for third-party amplification if the issue continues to expand.</p>
+          `,
+          hint: 'Recommended next action: Review asset quality and choose publishing sequence'
+        },
+        channels: {
+          title: 'Channel Planning View',
+          meta: 'Audience-fit recommendation · Format-to-channel matching · Prioritized rollout',
+          body: `
+            <h3>Recommended Channel Mix</h3>
+            <p><strong>Xiaohongshu:</strong> best for trust repair through short video and comment-area clarification. Suitable when the issue spreads through lifestyle and experience-sharing communities.</p>
+            <p><strong>Dianping:</strong> high priority because affected users are actively checking merchant replies before deciding whether to repurchase. Merchant-side response should be immediate and practical.</p>
+            <p><strong>Weibo:</strong> useful for a concise public statement and search visibility, especially if keyword discussion volume rises quickly.</p>
+            <div class="highlight">Priority order: Dianping merchant response → Xiaohongshu short video → Weibo concise statement → Instagram consistency repost.</div>
+            <p><strong>Instagram:</strong> lower priority in the first wave, but valuable for message consistency if the brand has an active cross-market audience.</p>
+          `,
+          hint: 'Recommended next action: Approve the first-wave publishing order'
+        },
+        statement: {
+          title: 'Official Response Draft',
+          meta: 'Public-facing version · Long-form statement · Updated 2 mins ago',
+          body: `
+            <h3>Public Clarification Statement</h3>
+            <p>We have seen the recent complaints regarding delayed delivery, cold food, and unsatisfactory service experiences. We take these concerns seriously and fully understand that this has affected customer trust in our brand.</p>
+            <p>Our internal review shows that the issue was concentrated in a limited period of operational delay during peak hours. This is an explanation of the problem, and it does not reduce our responsibility.</p>
+            <div class="highlight">Use this version for official account posting, media response, and brand website notice.</div>
+            <p>We apologize for the experience caused and will continue publishing progress updates after the first round of corrective action is completed.</p>
+          `,
+          hint: 'Recommended next action: Send to PR manager review'
+        },
+        video: {
+          title: 'Short Video Script',
+          meta: '30-second clarification · Suitable for Xiaohongshu / Reels · Drafted just now',
+          body: `
+            <h3>Video Opening Script</h3>
+            <p>Hello everyone. We have seen the recent complaints about delayed delivery and poor service experience, and we want to address them directly.</p>
+            <p>During one peak period, part of our service process did not meet the standard customers expect from us. That is our responsibility, and our team is already correcting the issue at the operational level.</p>
+            <div class="highlight">Closing line: If your order was affected, please contact us directly. We will review your case quickly and make the follow-up process clearer.</div>
+            <p>This script should be paired with simple talking-head visuals and on-screen text showing the correction steps.</p>
+          `,
+          hint: 'Recommended next action: Export to video production brief'
+        },
+        caption: {
+          title: 'Social Caption Pack',
+          meta: 'Platform-adapted short copy · XHS / Weibo / Instagram versions ready',
+          body: `
+            <h3>Caption Set</h3>
+            <p><strong>Xiaohongshu:</strong> We have seen your recent feedback about delivery and service issues. We are reviewing affected orders and improving the process now.</p>
+            <p><strong>Weibo:</strong> We apologize for the recent service issue. Review and correction are in progress. Affected users can contact us with order details for faster support.</p>
+            <div class="highlight">Instagram version should stay visually consistent with the short video and use lighter text density.</div>
+            <p>All caption variants should preserve the same core message while adjusting pacing and tone by platform.</p>
+          `,
+          hint: 'Recommended next action: Approve and schedule caption variants'
+        }
+      };
+
+      function activateCard(cards, activeCard) {
+        cards.forEach(card => card.classList.remove('active'));
+        if (activeCard) activeCard.classList.add('active');
+      }
+
+      function renderView(key) {
+        const view = views[key];
+        if (!view) return;
+        editorTitle.textContent = view.title;
+        editorMeta.textContent = view.meta;
+        editorBody.innerHTML = view.body;
+        footerHint.textContent = view.hint;
+      }
+
+      navCards.forEach(card => {
+        card.addEventListener('click', () => {
+          activateCard(navCards, card);
+          activateCard(draftCards, null);
+          renderView(card.dataset.view);
+        });
+      });
+
+      draftCards.forEach(card => {
+        card.addEventListener('click', () => {
+          activateCard(draftCards, card);
+          activateCard(navCards, null);
+          renderView(card.dataset.draft);
+        });
+      });
+    });
+  </script>
+  <style>
+    :root {
+      --bg: #eef2f7;
+      --panel: rgba(255,255,255,0.78);
+      --panel-strong: rgba(255,255,255,0.92);
+      --border: rgba(15, 23, 42, 0.10);
+      --text: #0f172a;
+      --muted: #64748b;
+      --blue: #2563eb;
+      --blue-soft: #dbeafe;
+      --green: #16a34a;
+      --green-soft: #dcfce7;
+      --orange: #f59e0b;
+      --orange-soft: #fef3c7;
+      --red: #ef4444;
+      --red-soft: #fee2e2;
+      --purple: #7c3aed;
+      --shadow: 0 20px 50px rgba(15, 23, 42, 0.12);
+      --radius-xl: 26px;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, #ffffff 0%, #eef4ff 28%, #e9eef5 55%, #dde6f2 100%);
+      min-height: 100vh;
+      padding: 28px;
+    }
+
+    .window {
+      max-width: 1460px;
+      height: 900px;
+      margin: 0 auto;
+      background: rgba(245,248,252,0.72);
+      border: 1px solid rgba(255,255,255,0.7);
+      border-radius: 30px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+      overflow: hidden;
+      display: grid;
+      grid-template-rows: 64px 1fr;
+    }
+
+    .titlebar {
+      display: grid;
+      grid-template-columns: 160px 1fr 260px;
+      align-items: center;
+      padding: 0 20px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.78), rgba(255,255,255,0.55));
+      border-bottom: 1px solid var(--border);
+    }
+
+    .traffic {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,0.08);
+    }
+    .dot.red { background: #ff5f57; }
+    .dot.yellow { background: #febc2e; }
+    .dot.green { background: #28c840; }
+
+    .app-title {
+      justify-self: center;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: #1e293b;
+    }
+
+    .toolbar-actions {
+      justify-self: end;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .ghost-btn, .primary-btn, .chip-btn {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: rgba(255,255,255,0.7);
+      color: var(--text);
+      font-weight: 600;
+      padding: 10px 14px;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .primary-btn {
+      background: linear-gradient(180deg, #3b82f6, #2563eb);
+      color: white;
+      border-color: transparent;
+      box-shadow: 0 8px 18px rgba(37,99,235,0.28);
+    }
+
+    .ghost-btn:hover, .chip-btn:hover { transform: translateY(-1px); }
+    .primary-btn:hover { transform: translateY(-1px); box-shadow: 0 10px 22px rgba(37,99,235,0.32); }
+
+    .content {
+      display: grid;
+      grid-template-columns: 290px minmax(0, 1.3fr) 360px;
+      min-height: 0;
+    }
+
+    .sidebar, .main, .rightbar {
+      min-height: 0;
+      overflow: auto;
+    }
+
+    .sidebar {
+      border-right: 1px solid var(--border);
+      background: rgba(255,255,255,0.35);
+      padding: 18px 16px 22px;
+    }
+
+    .search {
+      background: rgba(255,255,255,0.8);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      color: var(--muted);
+      margin-bottom: 16px;
+      font-size: 14px;
+    }
+
+    .section-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 18px 8px 10px;
+      font-weight: 700;
+    }
+
+    .nav-card {
+      cursor: pointer;
+      transition: 0.18s ease;
+      padding: 14px;
+      border-radius: 16px;
+      background: var(--panel);
+      border: 1px solid rgba(255,255,255,0.45);
+      margin-bottom: 10px;
+    }
+
+    .nav-card:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    .nav-card.active {
+      background: linear-gradient(180deg, #eff6ff, #dbeafe);
+      border-color: rgba(59,130,246,0.18);
+    }
+
+    .nav-card h4 {
+      margin: 0 0 6px;
+      font-size: 15px;
+    }
+
+    .nav-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .main {
+      padding: 22px;
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      gap: 16px;
+      background: rgba(255,255,255,0.18);
+    }
+
+    .top-cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .metric {
+      background: var(--panel);
+      border: 1px solid rgba(255,255,255,0.5);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .metric .label {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .metric .value {
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .metric .sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .metric.blue .value { color: var(--blue); }
+    .metric.green .value { color: var(--green); }
+    .metric.orange .value { color: var(--orange); }
+    .metric.red .value { color: var(--red); }
+
+    .editor-toolbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      background: var(--panel);
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,0.5);
+      padding: 14px 16px;
+    }
+
+    .editor-tools-left, .editor-tools-right {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .chip-btn.small {
+      padding: 8px 10px;
+      font-size: 13px;
+      border-radius: 10px;
+    }
+
+    .status-pill {
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .status-pill.red { background: var(--red-soft); color: #b91c1c; }
+    .status-pill.orange { background: var(--orange-soft); color: #b45309; }
+    .status-pill.green { background: var(--green-soft); color: #166534; }
+    .status-pill.blue { background: var(--blue-soft); color: #1d4ed8; }
+
+    .editor-shell {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      background: var(--panel-strong);
+      border: 1px solid rgba(255,255,255,0.5);
+      border-radius: 22px;
+      overflow: hidden;
+    }
+
+    .editor-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255,255,255,0.7);
+    }
+
+    .editor-header h2 {
+      margin: 0;
+      font-size: 24px;
+    }
+
+    .editor-meta {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 6px;
+    }
+
+    .editor {
+      padding: 24px;
+      overflow: auto;
+      line-height: 1.7;
+      font-size: 16px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.96), rgba(250,252,255,0.92));
+    }
+
+    .editor h3 {
+      margin: 0 0 14px;
+      font-size: 20px;
+    }
+
+    .editor p {
+      margin: 0 0 14px;
+      color: #1e293b;
+    }
+
+    .editor .highlight {
+      background: linear-gradient(180deg, #eff6ff, #dbeafe);
+      border-left: 4px solid var(--blue);
+      padding: 12px 14px;
+      border-radius: 12px;
+      margin: 18px 0;
+    }
+
+    .editor-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      color: var(--muted);
+      font-size: 13px;
+      background: rgba(255,255,255,0.72);
+      border: 1px solid rgba(255,255,255,0.5);
+      border-radius: 16px;
+    }
+
+    .rightbar {
+      border-left: 1px solid var(--border);
+      padding: 20px 18px 22px;
+      background: rgba(255,255,255,0.35);
+      display: grid;
+      gap: 14px;
+      align-content: start;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid rgba(255,255,255,0.45);
+      border-radius: 20px;
+      padding: 16px;
+    }
+
+    .panel h3 {
+      margin: 0 0 12px;
+      font-size: 17px;
+    }
+
+    .risk-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .mini-card {
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.72);
+      border: 1px solid var(--border);
+    }
+
+    .mini-card .mini-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .mini-card .mini-value {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .timeline-item {
+      display: grid;
+      grid-template-columns: 12px 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .timeline-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      margin-top: 6px;
+      background: var(--blue);
+      box-shadow: 0 0 0 4px rgba(37,99,235,0.12);
+    }
+
+    .timeline-content {
+      background: rgba(255,255,255,0.72);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 13px;
+    }
+
+    .timeline-content strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 14px;
+    }
+
+    .timeline-content span {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .asset-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .asset-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255,255,255,0.72);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 13px;
+    }
+
+    .asset-item .asset-name {
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .asset-item .asset-desc {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 3px;
+    }
+
+    .platforms {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .platform-tag {
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.72);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .prototype-note {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    @media (max-width: 1280px) {
+      body { padding: 12px; }
+      .window { height: auto; min-height: 95vh; }
+      .content { grid-template-columns: 1fr; }
+      .sidebar, .rightbar { border: 0; }
+      .top-cards { grid-template-columns: repeat(2, 1fr); }
+      .titlebar { grid-template-columns: 120px 1fr; }
+      .toolbar-actions { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="window">
+    <div class="titlebar">
+      <div class="traffic">
+        <span class="dot red"></span>
+        <span class="dot yellow"></span>
+        <span class="dot green"></span>
+      </div>
+      <div class="app-title">AI-Assisted PR Action System · Prototype Editor</div>
+      <div class="toolbar-actions">
+        <button class="ghost-btn">Preview</button>
+        <button class="ghost-btn">Save Draft</button>
+        <button class="primary-btn">Publish Plan</button>
+      </div>
+    </div>
+
+    <div class="content">
+      <aside class="sidebar">
+        <div class="search">🔎 Search crisis cases, drafts, channels...</div>
+
+        <div class="section-title">Workspace</div>
+        <div class="nav-card active" data-view="incident">
+          <h4>Current Incident</h4>
+          <p>Food delivery complaints rising across Weibo, Xiaohongshu, and Dianping.</p>
+        </div>
+        <div class="nav-card" data-view="knowledge">
+          <h4>Knowledge Base</h4>
+          <p>Brand tone guide, apology patterns, FAQ, compensation policy, approved statements.</p>
+        </div>
+        <div class="nav-card" data-view="assets">
+          <h4>Asset Studio</h4>
+          <p>Generate short video script, post caption, official statement, and creator brief.</p>
+        </div>
+        <div class="nav-card" data-view="channels">
+          <h4>Channel Planner</h4>
+          <p>Recommend best platforms by audience fit, urgency, and format match.</p>
+        </div>
+
+        <div class="section-title">Suggested drafts</div>
+        <div class="nav-card" data-draft="statement">
+          <h4>Statement v2</h4>
+          <p>Stronger accountability tone with compensation mention.</p>
+        </div>
+        <div class="nav-card" data-draft="video">
+          <h4>Short Video Script</h4>
+          <p>Founder-facing 30-second clarification for Xiaohongshu and Reels.</p>
+        </div>
+        <div class="nav-card" data-draft="caption">
+          <h4>Caption Pack</h4>
+          <p>Weibo fast reply + Instagram caption + Dianping merchant response.</p>
+        </div>
+      </aside>
+
+      <main class="main">
+        <div class="top-cards">
+          <div class="metric blue">
+            <div class="label">Risk level</div>
+            <div class="value">High</div>
+            <div class="sub">Negative mentions +38% in 3 hours</div>
+          </div>
+          <div class="metric orange">
+            <div class="label">Root cause</div>
+            <div class="value">Service Delay</div>
+            <div class="sub">Main complaint cluster from delivery customers</div>
+          </div>
+          <div class="metric green">
+            <div class="label">Best-fit channels</div>
+            <div class="value">XHS + Dianping</div>
+            <div class="sub">Video + merchant response recommended</div>
+          </div>
+          <div class="metric red">
+            <div class="label">Response SLA</div>
+            <div class="value">4 Hours</div>
+            <div class="sub">Golden response window still open</div>
+          </div>
+        </div>
+
+        <div class="editor-toolbar">
+          <div class="editor-tools-left">
+            <button class="chip-btn small">✍️ Official Statement</button>
+            <button class="chip-btn small">🎬 Video Script</button>
+            <button class="chip-btn small">📱 Social Caption</button>
+            <button class="chip-btn small">📣 KOL Brief</button>
+          </div>
+          <div class="editor-tools-right">
+            <span class="status-pill red">High Risk</span>
+            <span class="status-pill blue">RAG Connected</span>
+            <span class="status-pill green">Human Review Required</span>
+          </div>
+        </div>
+
+        <section class="editor-shell">
+          <div class="editor-header">
+            <div>
+              <h2 id="editorTitle">Official Response Draft</h2>
+              <div class="editor-meta" id="editorMeta">Generated from similar crisis case · Brand tone guide · Compensation policy · Updated 2 mins ago</div>
+            </div>
+            <div class="status-pill orange">Draft v3</div>
+          </div>
+
+          <div class="editor" id="editorBody" contenteditable="true">
+            <h3>Public Clarification Statement</h3>
+            <p>We have seen the recent complaints regarding delayed delivery, cold food, and unsatisfactory service experiences. We take these concerns seriously and fully understand that this has affected customer trust in our brand.</p>
+            <p>Our internal review shows that the issue was concentrated in a limited period of operational delay during peak hours. This is an explanation of the problem, and it does not reduce our responsibility. We have already launched immediate corrective actions, including delivery escalation, store-level service review, and direct follow-up for affected customers.</p>
+            <div class="highlight">
+              Suggested compensation line: Customers affected in the identified period can contact our service team with order details for refund review and priority handling.
+            </div>
+            <p>To respond more clearly across public channels, we are preparing three coordinated assets: a short video clarification for Xiaohongshu and Instagram, a merchant-side response for Dianping, and a concise statement version for Weibo. This keeps the message consistent while matching each platform format.</p>
+            <p>We apologize for the experience caused and will continue publishing progress updates after the first round of corrective action is completed.</p>
+          </div>
+        </section>
+
+        <div class="editor-footer">
+          <div>Word count: 153 · Tone: accountable · Format: public statement</div>
+          <div id="footerHint">Recommended next action: Send to PR manager review → publish platform versions</div>
+        </div>
+      </main>
+
+      <aside class="rightbar">
+        <section class="panel">
+          <h3>Incident Snapshot</h3>
+          <div class="risk-grid">
+            <div class="mini-card">
+              <div class="mini-label">Mentions</div>
+              <div class="mini-value">2.4K</div>
+            </div>
+            <div class="mini-card">
+              <div class="mini-label">Negative Rate</div>
+              <div class="mini-value">72%</div>
+            </div>
+            <div class="mini-card">
+              <div class="mini-label">Affected Group</div>
+              <div class="mini-value">Urban Delivery Users</div>
+            </div>
+            <div class="mini-card">
+              <div class="mini-label">Priority</div>
+              <div class="mini-value">P1</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h3>RAG Retrieval Timeline</h3>
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-content">
+              <strong>Similar crisis case matched</strong>
+              <span>Restaurant cold-delivery incident · resolved with apology + compensation bundle</span>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot" style="background:#7c3aed; box-shadow:0 0 0 4px rgba(124,58,237,0.12);"></div>
+            <div class="timeline-content">
+              <strong>Brand tone guide retrieved</strong>
+              <span>Use accountable wording, avoid defensive explanation, promise operational correction.</span>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot" style="background:#16a34a; box-shadow:0 0 0 4px rgba(22,163,74,0.12);"></div>
+            <div class="timeline-content">
+              <strong>Policy support attached</strong>
+              <span>Refund review policy, service escalation script, platform merchant-response rules.</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h3>Generated Assets</h3>
+          <div class="asset-list">
+            <div class="asset-item">
+              <div>
+                <div class="asset-name">Short Video Script</div>
+                <div class="asset-desc">30 sec founder-style reassurance clip</div>
+              </div>
+              <span class="status-pill green">Ready</span>
+            </div>
+            <div class="asset-item">
+              <div>
+                <div class="asset-name">Social Caption Pack</div>
+                <div class="asset-desc">Xiaohongshu + Instagram + Weibo variants</div>
+              </div>
+              <span class="status-pill blue">Drafted</span>
+            </div>
+            <div class="asset-item">
+              <div>
+                <div class="asset-name">Dianping Reply</div>
+                <div class="asset-desc">Merchant-side review response template</div>
+              </div>
+              <span class="status-pill green">Ready</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h3>Channel Recommendation</h3>
+          <div class="prototype-note">Best fit is Xiaohongshu + Dianping for first-wave response, with Weibo used for fast public clarification and Instagram for brand-consistency distribution.</div>
+          <div class="platforms">
+            <span class="platform-tag">Xiaohongshu</span>
+            <span class="platform-tag">Dianping</span>
+            <span class="platform-tag">Weibo</span>
+            <span class="platform-tag">Instagram</span>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </div>
+</body>
+</html>
